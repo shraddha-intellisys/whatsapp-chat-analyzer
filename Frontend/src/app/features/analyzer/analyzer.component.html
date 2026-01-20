@@ -1,0 +1,70 @@
+<div class="page">
+  <header class="header">
+    <h1>WhatsApp Group Chat Analyzer</h1>
+    <p class="sub">
+      Upload WhatsApp group export <b>.txt</b>. Graph shows last 7 days window based on the latest date in the file.
+    </p>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <input type="file" accept=".txt" (change)="onFileChange($event)" />
+      <button (click)="analyze()" [disabled]="loading || !selectedFile">
+  {{ loading ? 'Analyzing...' : 'Analyze' }}
+</button>
+
+    </div>
+
+    <div class="hint">
+      WhatsApp → Group → More → Export chat → <b>Without media</b>
+    </div>
+
+    <div class="error" *ngIf="error">{{ error }}</div>
+  </section>
+
+  <section class="grid" *ngIf="result as r">
+    <div class="card">
+      <h2>Summary</h2>
+
+      <div class="kpi">
+        <div class="k-title">Window</div>
+        <div class="k-val">{{ r.window.start }} → {{ r.window.end }}</div>
+      </div>
+
+      <div class="kpi">
+        <div class="k-title">Total parsed lines</div>
+        <div class="k-val">{{ r.meta.totalParsed }}</div>
+      </div>
+
+      <div class="kpi">
+        <div class="k-title">Users active ≥ 4 days</div>
+        <div class="k-val">{{ r.active4of7.length }}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Day-wise graph (Last 7 days)</h2>
+      <canvas #barCanvas></canvas>
+
+      <div class="legend-note">
+        <span class="dot blue"></span> Blue = Active users (messaging)
+        <span class="dot orange"></span> Orange = New users joined
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Users active ≥ 4 days (last 7)</h2>
+
+      <div *ngIf="r.active4of7.length > 0; else empty">
+        <div class="list-item" *ngFor="let u of r.active4of7">
+          <span class="name">{{ u.user }}</span>
+          <span class="badge">{{ u.activeDays }} days</span>
+        </div>
+      </div>
+
+      <ng-template #empty>
+        <p class="muted">No users match this rule in the last 7 days window.</p>
+      </ng-template>
+    </div>
+  </section>
+</div>
